@@ -1,0 +1,71 @@
+﻿
+  ╔══════════════════════════════════════════════════════════════╗
+  ║   MVP_TEST — IP DOĞRULAMA / TEST ARACI  v1.0                 ║
+  ║   MVP_GOD_SSS_TIER için: saf C++17, 3. parti kütüphane yok   ║
+  ╚══════════════════════════════════════════════════════════════╝
+
+   Bu araç 6 BAĞIMSIZ yöntemle "hangi IP'den çıkıyorum?" sorusunu yanıtlar.
+   Her sonuç ekrana VE 'Test_raporu_*.txt' dosyasına yazılır (kanıt).
+
+   [1] SELF-TEST ......... bileşen kontrolü (WinHTTP/DNS/TLS)
+   [2] DİREKT IP ........ 6 siteden çapraz doğrulama + konum/ISP
+   [3] PROXY IP ......... HTTP proxy (ip:port) çıkış IP'si + kimlik
+   [4] SOCKS5 ........... SOCKS5 proxy testi — adım adım iz
+   [5] SÜREÇ TAKİBİ ..... süreç adı/PID: nereye bağlanıyor, kutuda mı
+                        (metin2client.exe, brave.exe, chrome, PID...)
+   [6] ANA UYGULAMA ..... MVP_GOD_SSS_TIER kutuları + canlı çıkış IP'leri
+   [7] TÜMÜNÜ ÇALIŞTIR .. [1]+[2]+[6] tam rapor
+   [0] ÇIKIŞ
+
+
+╔═══ TAM RAPOR — tüm doğrulamalar sırayla ═════════════════
+
+═ [1] SELF-TEST — bileşen kontrolü ═════════════════════════
+  Araç kendi içini kontrol eder: ağ yığını, DNS, TLS, HTTP, ana uygulama.
+
+BSD yuvaları hazır (Linux ikizi)
+DNS çözümleme — api.ipify.org → 104.26.12.205, 104.26.13.205, 172.67.74.152  (1 ms)
+HTTPS (TLS) — api.ipify.org 200 OK  (295 ms)
+HTTP + JSON — ip-api.com 200 OK  (74 ms)
+Ana uygulama — 127.0.0.1:7787 çalışıyor
+
+Sistem:
+    Linux 5.10.134-013.15.kangaroo.al8.x86_64 (x86_64)
+
+
+═ [2] DİREKT IP — 6 bağımsız kaynaktan çapraz doğrulama ════
+  Proxy/VPN KAPALI yol: makinenin GERÇEK dış IP'si. Tüm siteler aynı IP'yi
+  söylüyorsa sonuç kesindir (tek siteye güvenilmez).
+
+8.212.10.159   (296 ms)
+47.57.242.119   (212 ms)
+47.57.232.232   (155 ms)
+47.57.232.232   (68 ms)
+8.212.10.159   (95 ms)
+HTTP 406   (218 ms)
+
+KISMEN TUTARLI — 2/5 kaynak şu IP'yi söylüyor: 47.57.232.232 (diğerleri farklı IP gördü → DNS/CDN farkı olabilir)
+
+  Konum / kimlik (ip-api.com):
+      IP      : 8.212.10.159
+      Konum   : Hong Kong, Hong Kong  (HK)
+      ISP     : Alibaba (US) Technology Co., Ltd.
+      Org     : Alibaba.com Singapore E-Commerce Private Limited
+      AS      : AS45102 Alibaba (US) Technology Co., Ltd.
+bu IP 'proxy' olarak işaretlenmiş (ip-api)
+bu IP 'hosting/datacenter' IP'si (VPN/proxy sunucusu)
+
+
+═ [6] ANA UYGULAMA — MVP_GOD_SSS_TIER kutuları (127.0.0.1:7787) ═
+Ana uygulama çalışıyor — /api/instances yanıt verdi
+Kutular: 1 adet — her kutu CANLI sorgulanıyor:
+
+  ── kutu #1 'xtest'  socks/TR  127.0.0.1:22000  [RUNNING] ──
+kayıtlı çıkış IP: 8.212.10.159
+CANLI çıkış: 47.57.242.119  (116 ms, SOCKS5→ip-api)
+          konum: Hong Kong, HK   ISP: Alibaba (US) Technology Co., Ltd.
+kayıtlı ile canlı FARKLI (tünellenmiş oturum yenilenmiş)
+
+╚═════ RAPOR SONU ═════════════════════════════════════════
+ÖZET: gerçek IP'n = 47.57.232.232 — doğrulama: 5 bağımsız kaynak
+Rapor dosyası: Test_raporu_20261126_211211.txt

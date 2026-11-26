@@ -1,0 +1,123 @@
+════════════════════════════════════════════════════════════════════
+  MVP_TEST — IP DOĞRULAMA / TEST ARACI  v1.0
+  MVP_GOD_SSS_TIER ailesinin resmi test aracı (saf C++17)
+════════════════════════════════════════════════════════════════════
+
+Bu araç tek bir soruyu 6 BAĞIMSIZ yöntemle yanıtlar:
+
+    "Bu makine / bu süreç / bu kutu HANGİ IP'den çıkıyor?"
+
+Her sonuç hem ekrana yazılır hem de yanına oluşturulan
+"Test_raporu_YYYYAAGG_SSAADD.txt" dosyasına kaydedilir (kanıt dosyası —
+UTF-8 + CRLF; Notepad ile açılır).
+
+────────────────────────────────────────────────────────────────────
+ DOSYALAR
+────────────────────────────────────────────────────────────────────
+  Test.exe               Derlenmiş Windows x64 aracı (bu klasörde)
+  src/                   Kaynak kod (4 dosya, saf C++17)
+    ├ conio.cpp/.h       Konsol G/Ç — WriteConsoleW: Türkçe harfler
+    │                     CMD'de kusursuz görünür (mojibake YOK),
+    │                     renkli çıktı + rapor dosyası yazımı
+    ├ netx.cpp/.h        HTTP(S) istemci (WinHTTP — sıfır dış bağımlılık),
+    │                     DNS, ELLE YAZILMIŞ SOCKS5 istemcisi (RFC 1928),
+    │                     mini JSON alan ayıklayıcı
+    ├ procmon.cpp/.h     Süreç listesi + TCP/UDP tabloları
+    │                     (Toolhelp32 + GetExtendedTcpTable/GetExtendedUdpTable)
+    └ main.cpp           Menü + 7 akış
+  build_windows.bat      Windows'ta tek tıkla derleme (MSVC ya da MinGW)
+  Makefile              Linux ikizi (sandbox gerçek testi) + zig çapraz derleme
+  kanit/                Sandbox'taki gerçek test oturumlarının çıktıları
+                         + ekran görüntüleri + Test raporları
+  socks5_relay.py       Test amaçlı mini SOCKS5 sunucu (sandbox kanıtı için)
+
+────────────────────────────────────────────────────────────────────
+ KULLANIM
+────────────────────────────────────────────────────────────────────
+Çift tıkla (ya da CMD'den) çalıştır → menü:
+
+  [1] SELF-TEST ...... bileşen kontrolü: Winsock, DNS, TLS, HTTP,
+                       ana uygulama; her satır [OK]/[HATA] + süre
+  [2] DİREKT IP ...... 6 BAĞMSIZ kaynaktan çapraz doğrulama:
+                       api.ipify.org, ifconfig.me, checkip.amazonaws.com,
+                       icanhazip.com, ip-api.com, ipinfo.io
+                       → tüm siteler aynı IP'yi söylüyorsa sonuç KESİN;
+                       + konum/ISP/AS/ters-DNS + "proxy/hosting" bayrakları
+  [3] PROXY IP ....... HTTP proxy testi: proxy:port gir → çıkış IP'si,
+                       kimlik, HTTPS(CONNECT) tüneli durumu,
+                       direkt IP ile karşılaştırma → "IP DEĞİŞTİ ✔"
+  [4] SOCKS5 ......... SOCKS5 testi — adım adım iz (TCP→yöntem→CONNECT→
+                       HTTP): her adım [OK]/[HATA]. Kutu portlarını da
+                       sorgular: 127.0.0.1:<kutu portu>
+  [5] SÜREÇ TAKİBİ ... süreç adı ya da PID gir (metin2client.exe, brave.exe,
+                       chrome, 1234). O adı taşıyan TÜM örnekler listelenir
+                       (OTO-YAKALA MOD 2 ruhu). Her örneğin TCP/UDP
+                       bağlantıları:
+                         127.0.0.1:<kutu>  → "KUTU x1 (hola/TR)" → trafik
+                                             kutudan çıkıyor ✔
+                         dış IP:443        → "DIŞ hedef" (kutu DIŞI trafik)
+                       + yerel çıkış IP'n (hangi ağ kartından çıkıyorsun)
+  [6] ANA UYGULAMA ... MVP_GOD_SSS_TIER (127.0.0.1:7787) kutuları:
+                       kutu listesi + her kutunun CANLI çıkış IP'si
+                       (SOCKS5→ip-api sorgusu, kayıtlı ile karşılaştırmalı)
+  [7] TÜMÜNÜ ÇALIŞTIR . [1]+[2]+[6] tam rapor
+  [0] ÇIKIŞ
+
+Komut satırı (otomatik test) modu:
+  Test.exe --selftest
+  Test.exe --direct
+  Test.exe --proxy 1.2.3.4:8080
+  Test.exe --socks5 127.0.0.1:9050        (kutu portu ya da herhangi socks5)
+  Test.exe --proc metin2client.exe
+  Test.exe --app
+  Test.exe --all
+
+ÖRNEK — oyun senaryosu (metin2):
+  1. MVP_GOD_SSS_TIER.exe serve 7787 → WebGUI'de kutu oluştur
+  2. OTO-YAKALA'ya "metin2client.exe" yaz (MOD 2: TÜM örnekler)
+  3. oyunu aç
+  4. Test.exe → [5] süreç adı "metin2client.exe"
+     → bağlantılar 127.0.0.1:<kutu port> mu? → "trafik kutudan çıkıyor ✔"
+  5. Test.exe → [6] → kutunun CANLI çıkış IP'si + konumu
+     → farklı IP/ülke görüyorsan sistem ÇALIŞIYOR demektir.
+
+────────────────────────────────────────────────────────────────────
+ DERLEME
+────────────────────────────────────────────────────────────────────
+A) Hazır Test.exe kullan (hiçbir şey kurmaya gerek yok — DLL'siz tek dosya).
+
+B) Windows'ta kendin derle:
+     build_windows.bat
+   - MSVC kuruluysa  → cl /utf-8 /EHsc /std:c++17 ... ws2_32.lib winhttp.lib iphlpapi.lib
+   - MinGW kuruluysa → g++ -std=c++17 -O2 -static ... -lws2_32 -lwinhttp -liphlpapi
+
+C) Linux'tan çapraz derleme (bu paketteki Test.exe böyle üretildi):
+     zig c++ -target x86_64-windows-gnu -std=c++17 -O2 \
+         src/main.cpp src/conio.cpp src/netx.cpp src/procmon.cpp \
+         -lws2_32 -lwinhttp -liphlpapi -o Test.exe
+
+────────────────────────────────────────────────────────────────────
+ TEKNİK NOTLAR
+────────────────────────────────────────────────────────────────────
+- Sıfır 3. parti kütüphane: WinHTTP (TLS= SChannel), IP Helper,
+  WinSock, Toolhelp32. Harici DLL yok, kurulum yok.
+- [2] çapraz doğrulama siteleri bilerek farklı mimarilerdedir
+  (Cloudflare/AWS/AWS/Cloudflare/ip-api/ipinfo) — tek CDN'a bağımlılık yok.
+- "KISMEN TUTARLI" görürsen: siteler farklı egress IP'lerin görmüş olabilir
+  (CDN yönlendirmesi / çoklu çıkış) — ara değer raporlanır, gizlenmez.
+- ip-api.com ücretsiz katman: dakikada 45 sorgu sınırı (test başına ~2).
+- SOCKS5 istemcisi no-auth + CONNECT (RFC 1928) — MVP_GOD_SSS_TIER
+  kutularının dinleyicisi tam bu protokoldür; kutu portları doğrudan
+  sorgulanabilir.
+- Linux ikizi (test_linux) aynı akışları sandbox'ta gerçek ağla
+  doğrulamak için derlenir; Windows exe ile aynı menü/akış mantığını
+  paylaşır (kanıt dosyaları kanit/ klasöründedir).
+
+────────────────────────────────────────────────────────────────────
+ SANDBOX GERÇEK TEST KANITLARI (kanit/)
+────────────────────────────────────────────────────────────────────
+- TEST_OTURUMU_full.txt : --all tam oturum (6 site çapraz doğrulama dahil)
+- ekran görüntüleri      : menü, direkt IP, SOCKS5, süreç takibi, kutu akışı
+- Test_raporu_*.txt     : araç rapor dosyaları (kanıt formatı)
+
+v1.0 — 2026

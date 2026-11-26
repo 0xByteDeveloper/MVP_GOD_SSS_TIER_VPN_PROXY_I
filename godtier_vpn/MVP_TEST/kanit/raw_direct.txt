@@ -1,0 +1,21 @@
+═ [2] DİREKT IP — 6 bağımsız kaynaktan çapraz doğrulama ════
+  Proxy/VPN KAPALI yol: makinenin GERÇEK dış IP'si. Tüm siteler aynı IP'yi
+  söylüyorsa sonuç kesindir (tek siteye güvenilmez).
+
+  [OK]   api.ipify.org............. 8.212.10.159   (296 ms)
+  [OK]   ifconfig.me............... 47.57.242.119   (212 ms)
+  [OK]   checkip.amazonaws.com..... 47.57.232.232   (155 ms)
+  [OK]   icanhazip.com............. 47.57.232.232   (68 ms)
+  [OK]   ip-api.com (HTTP+geo)..... 8.212.10.159   (95 ms)
+  [HATA] ipinfo.io................. HTTP 406   (218 ms)
+
+  [DİKKAT] KISMEN TUTARLI — 2/5 kaynak şu IP'yi söylüyor: 47.57.232.232 (diğerleri farklı IP gördü → DNS/CDN farkı olabilir)
+
+  Konum / kimlik (ip-api.com):
+      IP      : 8.212.10.159
+      Konum   : Hong Kong, Hong Kong  (HK)
+      ISP     : Alibaba (US) Technology Co., Ltd.
+      Org     : Alibaba.com Singapore E-Commerce Private Limited
+      AS      : AS45102 Alibaba (US) Technology Co., Ltd.
+  [DİKKAT] bu IP 'proxy' olarak işaretlenmiş (ip-api)
+  [DİKKAT] bu IP 'hosting/datacenter' IP'si (VPN/proxy sunucusu)

@@ -1,0 +1,58 @@
+
+  ╔══════════════════════════════════════════════════════════════╗
+  ║   MVP_TEST — IP DOĞRULAMA / TEST ARACI  v1.0                 ║
+  ║   MVP_GOD_SSS_TIER için: saf C++17, 3. parti kütüphane yok   ║
+  ╚══════════════════════════════════════════════════════════════╝
+
+   Bu araç 6 BAĞIMSIZ yöntemle "hangi IP'den çıkıyorum?" sorusunu yanıtlar.
+   Her sonuç ekrana VE 'Test_raporu_*.txt' dosyasına yazılır (kanıt).
+
+   [1] SELF-TEST ......... bileşen kontrolü (WinHTTP/DNS/TLS)
+   [2] DİREKT IP ........ 6 siteden çapraz doğrulama + konum/ISP
+   [3] PROXY IP ......... HTTP proxy (ip:port) çıkış IP'si + kimlik
+   [4] SOCKS5 ........... SOCKS5 proxy testi — adım adım iz
+   [5] SÜREÇ TAKİBİ ..... süreç adı/PID: nereye bağlanıyor, kutuda mı
+                        (metin2client.exe, brave.exe, chrome, PID...)
+   [6] ANA UYGULAMA ..... MVP_GOD_SSS_TIER kutuları + canlı çıkış IP'leri
+   [7] TÜMÜNÜ ÇALIŞTIR .. [1]+[2]+[6] tam rapor
+   [0] ÇIKIŞ
+
+
+═ [5] SÜREÇ TAKİBİ — hangi süreç nereden çıkıyor? ══════════
+  [OK]   ÇALIŞAN süreçler bulundu — OTO-YAKALA MOD 2 ruhu: adı taşıyan TÜM örnekler:
+
+  ── python3  (PID 9261) ──────────────────────
+     yol: python3
+     TCP bağlantıları:
+       127.0.0.1:1080 ── 0.0.0.0:0   [LISTEN]  ← DİNLER (gelen bağlantı bekliyor)
+
+  [BİLGİ] ANALİZ — bu süreç 1 TCP bağlantısı açık; yerel çıkış IP'n: 127.0.0.1
+
+  ── python3  (PID 9451) ──────────────────────
+     yol: python3
+     TCP bağlantıları:
+       21.0.3.49:51412 ── 104.26.12.205:443   [CLOSE_WAIT]  → DIŞ hedef
+
+  [BİLGİ] ANALİZ — bu süreç 1 TCP bağlantısı açık; yerel çıkış IP'n: 21.0.3.49
+  [BİLGİ] → Trafik doğrudan dış IP'lere gidiyor (kutu/proxy ARKASINDA DEĞİL)
+
+  ── python3  (PID 9468) ──────────────────────
+     yol: python3
+     TCP bağlantıları:
+       127.0.0.1:44710 ── 127.0.0.1:22000   [ESTABLISHED]  → KUTU xtest (socks/TR, 127.0.0.1:22000)
+
+  [BİLGİ] ANALİZ — bu süreç 1 TCP bağlantısı açık; yerel çıkış IP'n: 127.0.0.1
+  [OK]   → TÜM trafik yerel KUTU dinleyicisine gidiyor — trafik kutudan çıkıyor ✔
+
+  ── python3  (PID 9594) ──────────────────────
+     yol: python3
+     TCP bağlantıları:
+       127.0.0.1:52948 ── 127.0.0.1:22000   [ESTABLISHED]  → KUTU xtest (socks/TR, 127.0.0.1:22000)
+
+  [BİLGİ] ANALİZ — bu süreç 1 TCP bağlantısı açık; yerel çıkış IP'n: 127.0.0.1
+  [OK]   → TÜM trafik yerel KUTU dinleyicisine gidiyor — trafik kutudan çıkıyor ✔
+
+  [BİLGİ] Not: kutuya giden bağlantı = 127.0.0.1:<kutu portu>; kutunun çıkış IP'sini
+  [BİLGİ]       [6]'da ya da [4] SOCKS5 ile 127.0.0.1:<port> sorgulayarak doğrula.
+
+  [BİLGİ] Rapor dosyası: Test_raporu_20261126_211321.txt
